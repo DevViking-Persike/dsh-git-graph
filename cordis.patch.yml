@@ -1,0 +1,7 @@
+# dsh bundle layer: mount the git graph plugin.
+#
+# The read-only tools and the graph route cost nothing until used: a machine
+# without git simply answers git's own "not a repository" diagnosis per query.
+- insert:
+    - id: dsh-git-graph
+      name: 'dsh-git-graph'
