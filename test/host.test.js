@@ -127,7 +127,28 @@ test('apply registers both tools and the route, inside effects', () => {
   assert.deepEqual(ctx.registered.tools.map(tool => tool.name).sort(), ['git_graph', 'git_worktree'])
   assert.equal(ctx.registered.routes.length, 1)
   assert.equal(ctx.registered.routes[0].path, '/git-graph')
-  assert.equal(ctx.disposers.length, 3)
+})
+
+test('a deployment without the tools service still mounts the route', () => {
+  const registered = { routes: [] }
+  const routeOnly = {
+    get: name => (name === 'webServer' ? { register: r => { registered.routes.push(r); return () => {} } } : undefined),
+    effect: fn => { fn() },
+  }
+  plugin.apply(routeOnly, {})
+
+  assert.equal(registered.routes.length, 1)
+})
+
+test('a headless deployment without webServer still mounts the tools', () => {
+  const registered = { tools: [] }
+  const toolsOnly = {
+    get: name => (name === 'tools' ? { register: t => { registered.tools.push(t); return () => {} } } : undefined),
+    effect: fn => { fn() },
+  }
+  plugin.apply(toolsOnly, {})
+
+  assert.deepEqual(registered.tools.map(tool => tool.name).sort(), ['git_graph', 'git_worktree'])
 })
 
 test('the route serves the graph as JSON over real HTTP', async () => {

@@ -143,9 +143,12 @@ exports.apply = function apply(ctx, rawConfig = {}) {
   const limit = Number.isSafeInteger(rawConfig.limit) && rawConfig.limit > 0 ? rawConfig.limit : DEFAULT_LIMIT
   const route = rawConfig.route ?? '/git-graph'
 
+  // Each surface is independent: a deployment without the tools service (a
+  // plain route host) or without webServer (headless agent use) still gets
+  // the other. A missing seam degrades that half, it never blocks the rest.
   const tools = ctx.get('tools')
-  if (tools === undefined) throw new Error('dsh-git-graph: ctx.tools is unavailable')
 
+  if (tools !== undefined) {
   ctx.effect(() => tools.register({
     name: 'git_graph',
     description: 'Show the commit graph of the current repository: commits with lanes, parents, refs, and worktrees. Newest first.',
@@ -182,6 +185,7 @@ exports.apply = function apply(ctx, rawConfig = {}) {
         .join('\n')
     },
   }), 'dsh-git-graph: git_worktree')
+  }
 
   // The browser half fetches this route; the graph is the same document the
   // tools summarize, so both consumers see one truth.
