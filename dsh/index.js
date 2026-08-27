@@ -50,6 +50,9 @@ async function git(ctx, argv, root, signal) {
     argv: ['git', ...argv],
     cwd: root,
     stdio: { stdin: 'ignore', stdout: { maxBytes: MAX_OUTPUT_BYTES }, stderr: { maxBytes: MAX_OUTPUT_BYTES } },
+    // Termination grace the local seam requires; five seconds is the same
+    // default the docker plugin uses for read-sized invocations.
+    graceMs: 5000,
     signal: signal === undefined ? timeout : AbortSignal.any([signal, timeout]),
   })
   let outcome
