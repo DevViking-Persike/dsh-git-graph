@@ -120,6 +120,12 @@ test('the model summary names lanes, refs, and parents', async () => {
   } finally { repo.cleanup() }
 })
 
+test('both seams are declared as injections so activation waits for them', () => {
+  // ctx.get at apply time is a snapshot; without the declaration the route
+  // raced webServer's activation and never mounted.
+  assert.deepEqual(plugin.inject, ['tools', 'webServer'])
+})
+
 test('apply registers both tools and the route, inside effects', () => {
   const ctx = fakeCtx()
   plugin.apply(ctx, {})

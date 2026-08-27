@@ -20,7 +20,15 @@ const READ_TIMEOUT_MS = 30_000
 
 /** Colors cycle client-side; the palette size must match the client's. */
 exports.name = 'dsh-git-graph'
-exports.inject = ['tools']
+/**
+ * Both seams are declared as injections on purpose: Cordis activates services
+ * asynchronously, and a `ctx.get` at apply time reads a snapshot. Reading
+ * webServer that way raced its activation and silently skipped the route —
+ * the browser half then fetched the SPA fallback forever. Declaring the
+ * injection makes the fiber wait; each surface still guards its own seam
+ * against a deployment that provides only one of them.
+ */
+exports.inject = ['tools', 'webServer']
 
 /** Cap on collected output of one invocation. */
 const MAX_OUTPUT_BYTES = 2_000_000
